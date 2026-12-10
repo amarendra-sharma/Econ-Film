@@ -44,14 +44,17 @@ The Economics & Film backend is a **complete, self-contained schema** namespaced
 |---|---|
 | `econfilm-backend.sql` | 26 `ef_` tables + gradebook view, RLS on every table (the answer-key vault `ef_assessment_item_keys` has **no** select policy — only the edge functions can read it), 3 helper functions, and all **27 RPC functions** matching the shell's calls. Validated against PostgreSQL 16. |
 | `econfilm-seed.sql` | Seeds the course, 14 chapters, **82 questions + locked answer keys**, the comprehensive final (13 random-by-chapter + 4 fixed integrative items), and the 7 papers with due dates. Deterministic UUIDs — safe to re-run. |
+| `econfilm-fixes.sql` | Idempotent patch for a database created from the first version — adds a few app-written columns and fixes RLS for the student join path. Not needed for a fresh deploy. |
 | `supabase/functions/ef-grade-attempt/` | The grading engine (service role). Actions: `issue`, `grade`, `resume`, `regrade_numeric`, `propose`. Reads the answer vault server-side; correct answers never reach the browser. |
 | `supabase/functions/ef-ai-grade/` | Instructor-assisted grading of written answers (`finalize`, `finalize_all`); uses the instructor's own AI key from `ef_grader_keys`. |
 | `supabase/functions/ef-notify-prof-request/` | Records instructor-access requests (optional email via Resend). |
 
+> **Already deployed the first version?** Run **`econfilm-fixes.sql`** once — it adds a few columns the app writes and tightens the RLS policies for the student join-by-code path (safe & idempotent: `add column if not exists`, `drop policy if exists`). Fresh deploys don't need it — `econfilm-backend.sql` already includes everything. Then **re-upload the updated `econfilm-index.html`** (this version fixes the last database-table references).
+
 ### Deploy order (needs your Supabase access)
 
 1. **Run `econfilm-backend.sql`** in the Supabase SQL editor (schema + RLS + functions).
-2. **Run `econfilm-seed.sql`** (course + all content).
+2. **Run `econfilm-seed.sql`** (course + all content). *(Existing deploy: also run `econfilm-fixes.sql`.)*
 3. **Deploy the edge functions:**
    ```
    supabase functions deploy ef-grade-attempt       --no-verify-jwt
