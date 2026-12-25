@@ -414,6 +414,7 @@
     <div class="side-foot">
       <div class="side-user" id="sideUser">-</div>
       <div class="side-role" id="sideRole">-</div>
+      <a class="btn btn-ghost btn-sm" id="helpLink" href="student-guide.html" target="_blank" rel="noopener" onclick="return mnHelp(this);" style="display:block;width:100%;text-align:center;text-decoration:none;margin-bottom:8px;">Help guide</a>
       <button class="btn btn-ghost btn-sm" id="signOutBtn" style="width:100%;">Sign out</button>
     </div>
   </aside>
@@ -542,7 +543,7 @@
    CONFIG
    ==================================================================== */
 var SUPABASE_URL = 'https://qgelvmefyexyzpwqupev.supabase.co';
-var SA_BUILD = 'econfilm-2026-12-ta-announce';
+var SA_BUILD = 'econfilm-2026-12-guides';
 var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnZWx2bWVmeWV4eXpwd3F1cGV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0NDY5ODAsImV4cCI6MjA5NjAyMjk4MH0.AR55GBLefKHfs9ncWWzEFks_VISPjJtbW8SezyjM3lc';
 var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Shared MacroNations proctoring engine. Point it at Economics & Film's existing
@@ -8218,7 +8219,7 @@ function buildCertificateHTML(o) {
   var subtitle = (o.mode === 'enrolled') ? o.courseTitle : 'Independent Study';
   var leftName, leftRole;
   if (o.mode === 'enrolled') { leftName = o.professor; leftRole = 'COURSE INSTRUCTOR'; }
-  else { leftName = 'Amarendra Sharma, Ph.D.'; leftRole = 'FOUNDER \u00b7 STRATEGYARENA'; }
+  else { leftName = 'Amarendra Sharma, Ph.D.'; leftRole = 'FOUNDER \u00b7 MACRONATIONS'; }
   var body = 'has completed the Economics in Film course, demonstrating the ability to analyze economic problems through cinema — from the tragedy of the commons to asymmetric information, monetary systems, and the economics of crime.';
 
   var css =
@@ -8263,14 +8264,14 @@ function buildCertificateHTML(o) {
       '<div class="inner">' +
         '<div class="crest">' + crestSVG() + '</div>' +
         '<div class="brand">MACRONATIONS</div>' +
-        '<div class="subbrand">STRATEGYARENA \u00b7 GAME THEORY</div>' +
+        '<div class="subbrand">MACRONATIONS \u00b7 ECONOMICS & FILM</div>' +
         '<div class="ctype">CERTIFICATE OF COMPLETION</div><div class="rule"></div>' +
         '<div class="presented">PRESENTED TO</div>' +
         '<div class="name">' + esc(o.name) + '</div>' +
         '<div class="who">' + esc(subtitle) + '</div>' +
         '<div class="minirule"></div>' +
         '<div class="body">' + esc(body) + '</div>' +
-        '<div class="program">Economics & Film \u00b7 Game Theory</div>' +
+        '<div class="program">Economics & Film</div>' +
         '<div class="score">Final Score: ' + o.pct + '%</div>' +
         '<div class="foot">' +
           '<div class="sig" style="text-align:left;"><div class="nm">' + esc(leftName) + '</div><div class="rl">' + esc(leftRole) + '</div></div>' +
@@ -8542,6 +8543,20 @@ function saveFilms(cid, host){
 }
 
 try { console.log('%cEconomics & Film build: ' + SA_BUILD + ' | tree renderer present: ' + (typeof renderTreeFigure !== 'undefined') + ' | matrix renderer present: ' + (typeof renderMatrixFigure !== 'undefined'), 'color:#7c6df2;font-weight:bold'); } catch(e){}
+</script>
+<script>
+/* Help guide link: staff get the instructor guide. It does not open during a proctored quiz or exam,
+   because leaving the page there is recorded. */
+function mnHelp(a){
+  try{
+    if((window.MNProctor && MNProctor.isActive && MNProctor.isActive()) || (window.PXProctor && PXProctor.isActive && PXProctor.isActive())){ a.textContent='Help opens after you submit'; return false; }
+    var s=(typeof State!=='undefined' && State) ? State : {};
+    var staff=s.role==='admin' || s.role==='professor' || s.role==='instructor' || s.isTA;
+    if(!staff && s.staff){ for(var k in s.staff){ if(Object.prototype.hasOwnProperty.call(s.staff,k)){ staff=true; break; } } }
+    a.textContent='Help guide'; a.href=staff?'instructor-guide.html':'student-guide.html';
+  }catch(e){}
+  return true;
+}
 </script>
 </body>
 </html>
